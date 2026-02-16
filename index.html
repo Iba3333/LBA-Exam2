@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Administration & Logistics Quiz</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            margin-bottom: 20px;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .option {
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            background-color: #eff6ff;
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+        }
+
+        .btn:disabled {
+            background: var(--secondary);
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 10px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 20px auto;
+        }
+
+        .review-item {
+            border-left: 4px solid #ddd;
+            padding-left: 15px;
+            margin-bottom: 25px;
+        }
+
+        .review-correct { border-left-color: var(--success); }
+        .review-wrong { border-left-color: var(--danger); }
+
+        .explanation {
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            color: #475569;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .badge-correct { background: #dcfce7; color: #166534; }
+        .badge-wrong { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Logistics & Business Quiz</h1>
+        <p>Comprehensive exam based on your study materials</p>
+    </header>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="card">
+        <div class="progress-container">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <div id="question-info" style="margin-bottom: 10px; font-weight: 600; color: var(--secondary);"></div>
+        <div id="question-text" class="question-title"></div>
+        <div id="options" class="options-list"></div>
+        <button id="next-btn" class="btn" disabled>Next Question</button>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="results-screen" class="results card">
+        <h2 style="text-align: center;">Quiz Completed!</h2>
+        <div class="score-circle" id="final-score">0/30</div>
+        <p id="score-text" style="text-align: center;"></p>
+        <hr>
+        <h3>Review Answers:</h3>
+        <div id="review-area"></div>
+        <button onclick="location.reload()" class="btn" style="margin-top: 20px;">Retake Quiz</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        // 20 Multiple Choice Questions
+        {
+            q: "Which type of business produces goods used by other organizations to make things?",
+            o: ["Commercial businesses", "Industrial businesses", "Tertiary businesses", "Retailers"],
+            a: 1,
+            exp: "Industrial businesses produce goods like coal, oil, or gas used by other companies to manufacture products."
+        },
+        {
+            q: "Companies that construct buildings and manufacture airplanes are classified as:",
+            o: ["Commercial", "Secondary Industry", "Industrial businesses", "Service providers"],
+            a: 2,
+            exp: "Construction and manufacturing are key examples of industrial businesses."
+        },
+        {
+            q: "Which of the following is an activity of commercial businesses?",
+            o: ["Mining coal", "Marketing (wholesalers and retailers)", "Extracting oil", "Growing wheat"],
+            a: 1,
+            exp: "Commercial businesses focus on marketing, finance, and providing services."
+        },
+        {
+            q: "Refining crude oil into gasoline and plastics is a characteristic of:",
+            o: ["Primary Industry", "Secondary Industry", "Tertiary Industry", "Service Industry"],
+            a: 1,
+            exp: "Secondary industry manufactures raw materials into finished products."
+        },
+        {
+            q: "What does Tertiary Industry primarily provide?",
+            o: ["Raw materials", "Construction services", "Services to consumers and businesses", "Mining products"],
+            a: 2,
+            exp: "Tertiary industries provide services and are expanding due to technology advances."
+        },
+        {
+            q: "The 'free movement of goods, services, and people across the world' is called:",
+            o: ["Logistics", "Industrialization", "Globalization", "Market Research"],
+            a: 2,
+            exp: "Globalization refers to international scale operations and free movement across borders."
+        },
+        {
+            q: "Which is a BENEFIT of a globalized supply chain?",
+            o: ["Increased competition", "More legal issues", "Expand sourcing opportunities", "Greater complexity"],
+            a: 2,
+            exp: "Benefits include reaching new markets, expanding sourcing, and increasing profits."
+        },
+        {
+            q: "A negative aspect of globalized supply chains is:",
+            o: ["Saving money", "Simplified communication", "Increased supply chain risk", "Larger selection of goods"],
+            a: 2,
+            exp: "Global supply chains are at the mercy of global events like pandemics or natural disasters."
+        },
+        {
+            q: "Making the right decisions about what products to offer is the definition of:",
+            o: ["Efficiency", "Effectiveness", "Production", "Marketing"],
+            a: 1,
+            exp: "Effectiveness means making the right decisions to deliver the best products."
+        },
+        {
+            q: "Producing products quickly and at low cost without wasting materials is:",
+            o: ["Efficiency", "Effectiveness", "Strategy", "Diversity"],
+            a: 0,
+            exp: "Efficiency focuses on low cost and minimal waste of time and materials."
+        },
+        {
+            q: "What should good managers focus on?",
+            o: ["Only Efficiency", "Only Effectiveness", "Both Effectiveness and Efficiency", "Neither"],
+            a: 2,
+            exp: "Successful managers achieve both effectiveness (right goals) and efficiency (low waste)."
+        },
+        {
+            q: "Which is a major concern for small business owners?",
+            o: ["Having too much money", "Managing cash flow", "No competition", "Limited taxes"],
+            a: 1,
+            exp: "Common concerns include cash flow, attracting customers, and surviving."
+        },
+        {
+            q: "How many 'Keys to Small Business Success' were mentioned?",
+            o: ["5", "8", "10", "12"],
+            a: 2,
+            exp: "There are 10 keys, including hiring the right people and keeping detailed records."
+        },
+        {
+            q: "What is the first step to launch a successful business?",
+            o: ["Create a bank account", "Conduct market research", "Find a location", "Make a business plan"],
+            a: 1,
+            exp: "The process begins with market research to understand the demand."
+        },
+        {
+            q: "A soft drink distributor like Pepsi is an example of which franchise type?",
+            o: ["Investment Franchise", "Business Format Franchise", "Product Distribution Franchise", "Service Franchise"],
+            a: 2,
+            exp: "Product Distribution focuses on the franchisor manufacturing and the franchisee selling."
+        },
+        {
+            q: "Which franchise type provides a comprehensive business model including brand and training?",
+            o: ["Product Distribution", "Business Format", "Investment", "International"],
+            a: 1,
+            exp: "Business Format is the most common, used by fast-food restaurants like McDonald's."
+        },
+        {
+            q: "Hotels like Marriott or Hilton are examples of:",
+            o: ["Investment Franchises", "Small Businesses", "Product Franchises", "Local Businesses"],
+            a: 0,
+            exp: "Investment franchises require significant capital and large-scale operations."
+        },
+        {
+            q: "What does GDP stand for?",
+            o: ["General Delivery Process", "Gross Domestic Product", "Global Development Plan", "Goods Distribution Price"],
+            a: 1,
+            exp: "GDP is the main measure of a nation’s economic wealth."
+        },
+        {
+            q: "GDP measures the total market value of goods and services produced in a country per:",
+            o: ["Month", "Quarter", "Year", "Decade"],
+            a: 2,
+            exp: "GDP is calculated based on the production value per year."
+        },
+        {
+            q: "Which sector is NOT mentioned as part of the traditional GDP growth rate analysis?",
+            o: ["Agriculture", "Industry", "Services", "Space Exploration"],
+            a: 3,
+            exp: "Traditional sectors are agriculture, industry, and services (now including banking and computers)."
+        },
+
+        // 10 True/False Questions
+        {
+            q: "Industrial businesses produce goods for individual consumers only.",
+            o: ["True", "False"],
+            a: 1,
+            exp: "False. They produce goods used by other businesses to make things."
+        },
+        {
+            q: "Secondary industries refine gold and silver ores into jewellery.",
+            o: ["True", "False"],
+            a: 0,
+            exp: "True. Refining raw materials into finished products is the core of secondary industry."
+        },
+        {
+            q: "Globalization makes communication between owners and vendors harder.",
+            o: ["True", "False"],
+            a: 1,
+            exp: "False. Globalization simplifies and makes communication near effortless."
+        },
+        {
+            q: "Global supply chains face greater data collection challenges.",
+            o: ["True", "False"],
+            a: 0,
+            exp: "True. Scattered aspects of the supply chain make oversight more difficult."
+        },
+        {
+            q: "Operating across borders can lead to more legal issues due to different systems.",
+            o: ["True", "False"],
+            a: 0,
+            exp: "True. Different countries have different legal systems which can be expensive."
+        },
+        {
+            q: "Efficiency is defined as making the right decisions about what products to offer.",
+            o: ["True", "False"],
+            a: 1,
+            exp: "False. That is the definition of Effectiveness. Efficiency is about low cost/no waste."
+        },
+        {
+            q: "Hiring the right people is one of the 10 keys to small business success.",
+            o: ["True", "False"],
+            a: 0,
+            exp: "True. Treating employees well is also crucial for success."
+        },
+        {
+            q: "The final step in launching a business is conducting market research.",
+            o: ["True", "False"],
+            a: 1,
+            exp: "False. Market research is the FIRST step. Legal structure is the last step mentioned."
+        },
+        {
+            q: "Investment franchises require very little capital to start.",
+            o: ["True", "False"],
+            a: 1,
+            exp: "False. They are large-scale and require significant capital."
+        },
+        {
+            q: "GDP figures are based on the growth rate of production in major sectors.",
+            o: ["True", "False"],
+            a: 0,
+            exp: "True. It includes agriculture, industry, services, and recently health/education."
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let userAnswers = [];
+
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultsScreen = document.getElementById('results-screen');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options');
+    const nextBtn = document.getElementById('next-btn');
+    const progressBar = document.getElementById('progress-bar');
+    const questionInfo = document.getElementById('question-info');
+    const reviewArea = document.getElementById('review-area');
+
+    function loadQuestion() {
+        const q = questions[currentQuestion];
+        questionInfo.innerText = `Question ${currentQuestion + 1} of ${questions.length}`;
+        questionText.innerText = q.q;
+        optionsContainer.innerHTML = '';
+        nextBtn.disabled = true;
+
+        q.o.forEach((opt, index) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.innerText = opt;
+            div.onclick = () => selectOption(index);
+            optionsContainer.appendChild(div);
+        });
+
+        progressBar.style.width = `${((currentQuestion) / questions.length) * 100}%`;
+    }
+
+    function selectOption(index) {
+        const options = document.querySelectorAll('.option');
+        options.forEach(o => o.classList.remove('selected'));
+        options[index].classList.add('selected');
+        userAnswers[currentQuestion] = index;
+        nextBtn.disabled = false;
+        if (currentQuestion === questions.length - 1) {
+            nextBtn.innerText = "Submit Quiz";
+        }
+    }
+
+    nextBtn.onclick = () => {
+        if (currentQuestion < questions.length - 1) {
+            currentQuestion++;
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    };
+
+    function showResults() {
+        quizScreen.style.display = 'none';
+        resultsScreen.style.display = 'block';
+        
+        score = 0;
+        userAnswers.forEach((ans, i) => {
+            if (ans === questions[i].a) score++;
+        });
+
+        document.getElementById('final-score').innerText = `${score}/30`;
+        const percentage = (score / 30) * 100;
+        document.getElementById('score-text').innerText = percentage >= 60 ? "Great job! You passed." : "You might need to review the material again.";
+
+        questions.forEach((q, i) => {
+            const isCorrect = userAnswers[i] === q.a;
+            const item = document.createElement('div');
+            item.className = `review-item ${isCorrect ? 'review-correct' : 'review-wrong'}`;
+            item.innerHTML = `
+                <div><strong>Q${i+1}: ${q.q}</strong></div>
+                <div style="margin: 5px 0;">
+                    <span class="badge ${isCorrect ? 'badge-correct' : 'badge-wrong'}">${isCorrect ? 'Correct' : 'Wrong'}</span>
+                    Your Answer: ${q.o[userAnswers[i]]} | Correct Answer: ${q.o[q.a]}
+                </div>
+                <div class="explanation"><strong>Explanation:</strong> ${q.exp}</div>
+            `;
+            reviewArea.appendChild(item);
+        });
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
